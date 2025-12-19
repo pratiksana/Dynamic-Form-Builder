@@ -1,4 +1,3 @@
-import React from 'react'
 import DynamicForm from './components/DynamicForm'
 import rawSchema from './example/assessmentSchema.json'
 import { adaptAssessmentSchema } from './adapters/assessmentAdapter'

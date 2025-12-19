@@ -127,7 +127,19 @@
                 "fieldId": "userType",
                 "operator": "equals",
                 "value": "individual"
-            }
+            },
+            "validation": [
+                {
+                    "type": "min",
+                    "value": 18,
+                    "message": "You must be at least 18 years old"
+                },
+                {
+                    "type": "max",
+                    "value": 120,
+                    "message": "Please enter a valid age"
+                }
+            ]
         },
         {
             "id": "terms",

@@ -10,6 +10,7 @@ export default function DynamicForm({ schema, onSubmit }: DynamicFormProps) {
         else if (f.type === 'checkbox') initial[f.id] = false
         else initial[f.id] = ''
     })
+
     const [values, setValues] = useState<Record<string, any>>(initial)
     const [errors, setErrors] = useState<Record<string, string | null>>({})
 
@@ -29,7 +30,7 @@ export default function DynamicForm({ schema, onSubmit }: DynamicFormProps) {
             return next
         })
         const field = schema.fields.find((f) => f.id === id)!
-        setErrors((e) => ({ ...e, [id]: runValidators(field, value) }))
+        setErrors((e) => ({ ...e, [id]: runValidators(field, value) ?? null }))
     }
 
     function validateAll() {
@@ -37,7 +38,7 @@ export default function DynamicForm({ schema, onSubmit }: DynamicFormProps) {
         let valid = true
         visibleFields.forEach((f) => {
             const err = runValidators(f, values[f.id])
-            nextErrors[f.id] = err
+            nextErrors[f.id] = err ?? null
             if (err) valid = false
         })
         setErrors(nextErrors)
@@ -54,6 +55,15 @@ export default function DynamicForm({ schema, onSubmit }: DynamicFormProps) {
         onSubmit?.(payload)
     }
 
+    function handleReset() {
+        const reset: Record<string, any> = {}
+        schema.fields.forEach((f) => {
+            reset[f.id] = f.defaultValue ?? (f.type === 'checkbox' ? false : '')
+        })
+        setValues(reset)
+        setErrors({})
+    }
+
     return (
         <form onSubmit={handleSubmit} className="max-w-xl">
             {schema.title && <h2 className="text-xl font-bold mb-4">{schema.title}</h2>}
@@ -62,7 +72,6 @@ export default function DynamicForm({ schema, onSubmit }: DynamicFormProps) {
                     {schema.description}
                 </p>
             )}
-
             {schema.fields.map((field) => {
                 if (!isFieldVisible(field, values)) return null
                 return (
@@ -75,22 +84,14 @@ export default function DynamicForm({ schema, onSubmit }: DynamicFormProps) {
                     />
                 )
             })}
-
-            <div className="flex gap-2">
+            <div className="flex gap-2 mt-4">
                 <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded">
                     Submit
                 </button>
                 <button
                     type="button"
                     className="px-4 py-2 border rounded"
-                    onClick={() => {
-                        const reset: Record<string, any> = {}
-                        schema.fields.forEach((f) => {
-                            reset[f.id] = f.defaultValue ?? (f.type === 'checkbox' ? false : '')
-                        })
-                        setValues(reset)
-                        setErrors({})
-                    }}
+                    onClick={handleReset}
                 >
                     Reset
                 </button>
